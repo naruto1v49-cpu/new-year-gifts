@@ -1,204 +1,147 @@
+import asyncio
+import json
+import logging
 
+from aiogram import Bot, Dispatcher, F
+from aiogram.enums import ChatMemberStatus
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+    WebAppInfo,
+)
 
-<!doctype html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yil Mo‘jizasi 🎄</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#09251b,#153e2c,#071710);color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px 15px}
-header h1{color:#ffd875;font-size:30px}
-header p{color:#d5e5d9}
-.wallet{margin:10px 15px;padding:18px;background:#1b4934;border:1px solid #d9b65d;border-radius:18px;display:flex;justify-content:space-between;align-items:center}
-.coins{color:#ffd875;font-size:23px;font-weight:bold}
-button{cursor:pointer}
-#daily{padding:10px;border:0;border-radius:10px;background:#ffd875;font-weight:bold}
-nav{display:flex;justify-content:center;gap:8px;padding:10px}
-nav button{background:#214b36;color:white;border:1px solid #64836a;border-radius:20px;padding:11px}
-nav button.active{background:#ffd875;color:#17271b}
-main{padding:12px}
-.intro{text-align:center;color:#d5e5d9;padding:12px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.gift{background:#173b2b;border:1px solid #52745b;border-radius:16px;overflow:hidden}
-.photo{height:115px;display:grid;place-items:center;font-size:60px;background:linear-gradient(135deg,#28583d,#10291e)}
-.info{padding:12px}
-.info h3{margin:0 0 8px;font-size:16px}
-.info p{font-size:12px;color:#c9d9cd}
-.price{color:#ffd875;font-weight:bold}
-.buy{width:100%;padding:11px;margin-top:10px;border:0;border-radius:10px;background:#ffd875;font-weight:bold}
-.buy:disabled{opacity:.5}
-.panel{display:none;background:#173b2b;border:1px solid #52745b;border-radius:16px;padding:16px;margin-top:15px}
-.panel h2{color:#ffd875}
-.wish{line-height:1.7;color:#ffe8b0}
-.task{padding:12px;border-bottom:1px solid #52745b}
-footer{text-align:center;color:#b6cbbb;padding:25px;font-size:13px}
-@media(min-width:650px){main,.wallet,nav{max-width:700px;margin-left:auto;margin-right:auto}.grid{grid-template-columns:repeat(3,1fr)}}
-</style>
-</head>
-<body>
+# ============ SOZLAMALAR: faqat shu qismni o'zgartiring ============
+BOT_TOKEN = "BU_YERGA_BOT_TOKENINI_YOZING"
+CHANNEL = "@kanalingiz"                     # kanal username'i
+CHANNEL_URL = "https://t.me/kanalingiz"     # "Obuna bo'lish" tugmasi shu yerga olib boradi
+WEBAPP_URL = "https://LOGIN.github.io/REPO/"  # GitHub Pages manzili (https bilan)
+ADMIN_ID = 123456789                        # sizning Telegram ID raqamingiz (@userinfobot dan oling)
 
-<header>
-<div style="font-size:45px">🎄✨🎁</div>
-<h1>Yil Mo‘jizasi</h1>
-<p>Yangi yil sovg‘alari va ezgu tilaklar olami</p>
-</header>
-
-<div class="wallet">
-<div>
-<small>Sizning coin hamyoningiz</small>
-<div class="coins">🪙 <span id="coinCount">100</span></div>
-</div>
-<div>
-<small>Kunlik bonus</small><br>
-<button id="daily">+20 olish</button>
-</div>
-</div>
-
-<nav>
-<button class="active" data-tab="shop">🎁 Sovg‘alar</button>
-<button data-tab="tasks">⭐ Topshiriqlar</button>
-<button data-tab="profile">👤 Profil</button>
-</nav>
-
-<main>
-<div id="shop">
-<div class="intro">Sovg‘angizni tanlang! Har bir sovg‘a ortida siz uchun ezgu tilak bor 💌</div>
-<div class="grid" id="giftGrid"></div>
-</div>
-
-<section class="panel" id="tasks">
-<h2>⭐ Coin yig‘ish</h2>
-<div class="task">🎄 Ilova bilan tanishing — +10 coin</div>
-<div class="task">🎁 Sovg‘alarni ko‘ring — +5 coin</div>
-<p>Bu topshiriqlar hozircha namuna sifatida ko‘rsatilgan.</p>
-</section>
-
-<section class="panel" id="profile">
-<h2>👤 Profil</h2>
-<p>Yil Mo‘jizasi mehmoni</p>
-<p>Hamyon: <b id="profileCoins">100</b> 🪙</p>
-<p>Olingan sovg‘alar: <b id="boughtCount">0</b></p>
-</section>
-
-<section class="panel" id="message">
-<h2 id="wishTitle">🎁 Ezgu tilak</h2>
-<p class="wish" id="wishText"></p>
-<button onclick="closeWish()">Yopish</button>
-</section>
-</main>
-
-<footer>🎅 Yangi yilingiz muborak bo‘lsin! ❤️</footer>
-
-<script>
-const gifts=[
-{name:"Quloqchin",emoji:"🎧",price:35,wish:"Har bir kuningiz yoqimli kuylar, quvonchli xabarlar va unutilmas lahzalarga boy bo‘lsin!"},
-{name:"AirPods",emoji:"🎵",price:80,wish:"Orzularingizga ishoning va ularga erishishdan hech qachon to‘xtamang!"},
-{name:"Smartfon",emoji:"📱",price:150,wish:"Hayotingiz doimo yaxshi yangiliklar bilan to‘lib tursin!"},
-{name:"Yangi yil shapkasi",emoji:"🎅",price:20,wish:"Yuzingizdan tabassum, qalbingizdan mehr arimasin!"},
-{name:"Shirinliklar",emoji:"🍬",price:15,wish:"Hayotingiz shirin lahzalar va baxtga to‘lsin!"},
-{name:"Yangi yil o‘yinchog‘i",emoji:"🎄",price:25,wish:"Har bir kun sizga yangi umid va imkoniyat olib kelsin!"},
-{name:"Chiroyli bakal",emoji:"🥂",price:45,wish:"Barcha ezgu niyatlaringiz amalga oshsin!"},
-{name:"Sevimli kitob",emoji:"📚",price:40,wish:"Bilimingiz ziyoda, kelajagingiz porloq bo‘lsin!"},
-{name:"Qizlar sumkasi",emoji:"👜",price:65,wish:"Har qadamda omad sizga hamroh bo‘lsin!"},
-{name:"Telefon g‘ilofi",emoji:"💝",price:18,wish:"Sizni doimo yaxshi insonlar va chiroyli xotiralar o‘rab tursin!"}
-];
-
-let coins=Number(localStorage.getItem("ym_coins")||100);
-let bought=JSON.parse(localStorage.getItem("ym_bought")||"[]");
-
-function sync(){
-document.getElementById("coinCount").textContent=coins;
-document.getElementById("profileCoins").textContent=coins;
-document.getElementById("boughtCount").textContent=bought.length;
-localStorage.setItem("ym_coins",coins);
+# post: kanaldagi kino postining raqami (havola oxiridagi raqam, masalan t.me/kanal/123 -> 123)
+MOVIES = {
+    "uyda1": {"name": "Uyda yolg'iz 1", "post": 0},
+    "uyda2": {"name": "Uyda yolg'iz 2", "post": 0},
+    "uyda3": {"name": "Uyda yolg'iz 3", "post": 0},
+    "uyda4": {"name": "Uyda yolg'iz 4", "post": 0},
+    "uyda5": {"name": "Uyda yolg'iz 5", "post": 0},
+    "uyda6": {"name": "Uyda yolg'iz 6", "post": 0},
 }
+# ===================================================================
 
-function render(){
-document.getElementById("giftGrid").innerHTML=gifts.map((g,i)=>`
-<article class="gift">
-<div class="photo">${g.emoji}</div>
-<div class="info">
-<h3>${g.name}</h3>
-<p>Ichida siz uchun ezgu tilak bor 💌</p>
-<div class="price">🪙 ${g.price} coin</div>
-<button class="buy" onclick="buy(${i})" ${bought.includes(i)?"disabled":""}>
-${bought.includes(i)?"Olingan ✓":"Sotib olish"}
-</button>
-</div>
-</article>`).join("");
-}
+USERS_FILE = "users.json"
+dp = Dispatcher()
 
-function buy(i){
-let g=gifts[i];
-if(bought.includes(i))return;
-if(coins<g.price){
-alert("Coin yetarli emas! Kunlik bonusni oling.");
-return;
-}
-coins-=g.price;
-bought.push(i);
-localStorage.setItem("ym_bought",JSON.stringify(bought));
-sync();
-render();
-document.getElementById("wishTitle").textContent="🎁 "+g.name;
-document.getElementById("wishText").textContent=g.wish;
-document.getElementById("message").style.display="block";
-document.getElementById("message").scrollIntoView({behavior:"smooth"});
-}
 
-function closeWish(){
-document.getElementById("message").style.display="none";
-}
+def load_users():
+    try:
+        with open(USERS_FILE, encoding="utf-8") as f:
+            return set(json.load(f))
+    except (FileNotFoundError, ValueError):
+        return set()
 
-document.querySelectorAll("nav button").forEach(b=>{
-b.onclick=()=>{
-document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-b.classList.add("active");
-["shop","tasks","profile"].forEach(id=>{
-document.getElementById(id).style.display=id===b.dataset.tab?"block":"none";
-});
-closeWish();
-};
-});
 
-document.getElementById("daily").onclick=()=>{
-let today=new Date().toDateString();
-if(localStorage.getItem("ym_daily")===today){
-alert("Bugungi bonusni oldingiz! Ertaga yana keling 😊");
-return;
-}
-coins+=20;
-localStorage.setItem("ym_daily",today);
-sync();
-alert("Tabriklaymiz! 20 coin qo‘shildi 🎉");
-};
+def save_user(user_id):
+    users = load_users()
+    if user_id not in users:
+        users.add(user_id)
+        with open(USERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(sorted(users), f)
 
-sync();
-render();
-</script>
-</body>
-<audio id="bgMusic" src="music.mp3" loop></audio>
 
-<button id="musicBtn" onclick="toggleMusic()">
-  🎵 Musiqani yoqish
-</button>
+async def is_subscribed(bot: Bot, user_id: int) -> bool:
+    try:
+        member = await bot.get_chat_member(CHANNEL, user_id)
+    except Exception as e:
+        logging.error("Obunani tekshirib bo'lmadi (bot kanalda admin emasmi?): %s", e)
+        return False
+    return member.status not in (ChatMemberStatus.LEFT, ChatMemberStatus.KICKED)
 
-<script>
-const music = document.getElementById("bgMusic");
-const btn = document.getElementById("musicBtn");
 
-function toggleMusic() {
-  if (music.paused) {
-    music.play();
-    btn.innerText = "🔇 Musiqani o‘chirish";
-  } else {
-    music.pause();
-    btn.innerText = "🎵 Musiqani yoqish";
-  }
-}
-</script>
+def app_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="🎬 Kinolarni ochish", web_app=WebAppInfo(url=WEBAPP_URL))
+    ]])
 
-</html>
+
+def subscribe_kb(code: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📢 Kanalga obuna bo‘lish", url=CHANNEL_URL)],
+        [InlineKeyboardButton(text="✅ Tekshirish", callback_data=f"check:{code}")],
+    ])
+
+
+async def send_movie(bot: Bot, chat_id: int, code: str):
+    movie = MOVIES[code]
+    if not movie["post"]:
+        await bot.send_message(chat_id, "Bu kino hali qo‘shilmagan 😔", reply_markup=app_kb())
+        return
+    await bot.copy_message(
+        chat_id=chat_id,
+        from_chat_id=CHANNEL,
+        message_id=movie["post"],
+        protect_content=True,  # kinoni boshqaga yuborish/saqlashni cheklaydi; xohlamasangiz False qiling
+    )
+    await bot.send_message(chat_id, "Yoqimli tomosha! 🍿 Boshqa kinolar:", reply_markup=app_kb())
+
+
+@dp.message(CommandStart())
+async def start(message: Message, command: CommandObject, bot: Bot):
+    save_user(message.from_user.id)
+    code = command.args
+
+    if not code:
+        await message.answer(
+            "🎄 Yil Kinolari botiga xush kelibsiz!\n"
+            "Yangi yil kechasiga sevimli kinolarni ilovadan tanlang 👇",
+            reply_markup=app_kb(),
+        )
+        return
+
+    if code not in MOVIES:
+        await message.answer("Bunday kino topilmadi. Ilovadan tanlang 👇", reply_markup=app_kb())
+        return
+
+    if await is_subscribed(bot, message.from_user.id):
+        await send_movie(bot, message.chat.id, code)
+    else:
+        await message.answer(
+            f"🎬 {MOVIES[code]['name']}\n\n"
+            "Kinoni ko‘rish uchun avval kanalga obuna bo‘ling, "
+            "keyin “Tekshirish” tugmasini bosing 👇",
+            reply_markup=subscribe_kb(code),
+        )
+
+
+@dp.callback_query(F.data.startswith("check:"))
+async def check(call: CallbackQuery, bot: Bot):
+    code = call.data.split(":", 1)[1]
+    if code not in MOVIES:
+        await call.answer("Kino topilmadi", show_alert=True)
+        return
+    if not await is_subscribed(bot, call.from_user.id):
+        await call.answer("Siz hali obuna bo‘lmagansiz ❌", show_alert=True)
+        return
+    await call.answer("Rahmat! ✅")
+    await send_movie(bot, call.from_user.id, code)
+
+
+@dp.message(Command("stat"))
+async def stat(message: Message):
+    if message.from_user.id != ADMIN_ID:
+        return
+    await message.answer(f"👥 Foydalanuvchilar soni: {len(load_users())}")
+
+
+async def main():
+    logging.basicConfig(level=logging.INFO)
+    bot = Bot(BOT_TOKEN)
+    await bot.delete_webhook(drop_pending_updates=True)
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+ 

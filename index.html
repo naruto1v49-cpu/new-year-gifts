@@ -180,4 +180,25 @@ sync();
 render();
 </script>
 </body>
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<button id="musicBtn" onclick="toggleMusic()">
+  🎵 Musiqani yoqish
+</button>
+
+<script>
+const music = document.getElementById("bgMusic");
+const btn = document.getElementById("musicBtn");
+
+function toggleMusic() {
+  if (music.paused) {
+    music.play();
+    btn.innerText = "🔇 Musiqani o‘chirish";
+  } else {
+    music.pause();
+    btn.innerText = "🎵 Musiqani yoqish";
+  }
+}
+</script>
+
 </html>

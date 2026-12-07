@@ -1,147 +1,74 @@
-import asyncio
-import json
-import logging
 
-from aiogram import Bot, Dispatcher, F
-from aiogram.enums import ChatMemberStatus
-from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import (
-    CallbackQuery,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    Message,
-    WebAppInfo,
-)
-
-# ============ SOZLAMALAR: faqat shu qismni o'zgartiring ============
-BOT_TOKEN = "BU_YERGA_BOT_TOKENINI_YOZING"
-CHANNEL = "@kanalingiz"                     # kanal username'i
-CHANNEL_URL = "https://t.me/kanalingiz"     # "Obuna bo'lish" tugmasi shu yerga olib boradi
-WEBAPP_URL = "https://LOGIN.github.io/REPO/"  # GitHub Pages manzili (https bilan)
-ADMIN_ID = 123456789                        # sizning Telegram ID raqamingiz (@userinfobot dan oling)
-
-# post: kanaldagi kino postining raqami (havola oxiridagi raqam, masalan t.me/kanal/123 -> 123)
-MOVIES = {
-    "uyda1": {"name": "Uyda yolg'iz 1", "post": 0},
-    "uyda2": {"name": "Uyda yolg'iz 2", "post": 0},
-    "uyda3": {"name": "Uyda yolg'iz 3", "post": 0},
-    "uyda4": {"name": "Uyda yolg'iz 4", "post": 0},
-    "uyda5": {"name": "Uyda yolg'iz 5", "post": 0},
-    "uyda6": {"name": "Uyda yolg'iz 6", "post": 0},
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yil Mo‘jizasi 🎄</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#071b16,#123c2c);
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
 }
-# ===================================================================
+.container {
+  max-width: 420px;
+  margin: auto;
+}
+h1 { color: #ffd700; }
+button {
+  width: 100%;
+  padding: 16px;
+  margin: 9px 0;
+  border: none;
+  border-radius: 12px;
+  background: #d4af37;
+  color: #111;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { background: #ffe680; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎄 Yil Mo‘jizasi</h1>
+  <p id="welcome">Yangi yil filmlarini tanlang!</p>
 
-USERS_FILE = "users.json"
-dp = Dispatcher()
+  <button onclick="setLang('uz')">🇺🇿 O‘zbekcha</button>
+  <button onclick="setLang('ru')">🇷🇺 Русский</button>
 
+  <div id="movies"></div>
+</div>
 
-def load_users():
-    try:
-        with open(USERS_FILE, encoding="utf-8") as f:
-            return set(json.load(f))
-    except (FileNotFoundError, ValueError):
-        return set()
+<script>
+const bot = "YilMoJizasiBot";
 
+const films = [
+  {id:"uyda1", uz:"Uyda yolg‘iz 1", ru:"Один дома 1"},
+  {id:"uyda2", uz:"Uyda yolg‘iz 2", ru:"Один дома 2"},
+  {id:"uyda3", uz:"Uyda yolg‘iz 3", ru:"Один дома 3"}
+];
 
-def save_user(user_id):
-    users = load_users()
-    if user_id not in users:
-        users.add(user_id)
-        with open(USERS_FILE, "w", encoding="utf-8") as f:
-            json.dump(sorted(users), f)
+function setLang(lang) {
+  document.getElementById("welcome").innerText =
+    lang === "uz" ? "Kinoni tanlang 🎬" : "Выберите фильм 🎬";
 
+  document.getElementById("movies").innerHTML = "";
 
-async def is_subscribed(bot: Bot, user_id: int) -> bool:
-    try:
-        member = await bot.get_chat_member(CHANNEL, user_id)
-    except Exception as e:
-        logging.error("Obunani tekshirib bo'lmadi (bot kanalda admin emasmi?): %s", e)
-        return False
-    return member.status not in (ChatMemberStatus.LEFT, ChatMemberStatus.KICKED)
-
-
-def app_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="🎬 Kinolarni ochish", web_app=WebAppInfo(url=WEBAPP_URL))
-    ]])
-
-
-def subscribe_kb(code: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📢 Kanalga obuna bo‘lish", url=CHANNEL_URL)],
-        [InlineKeyboardButton(text="✅ Tekshirish", callback_data=f"check:{code}")],
-    ])
-
-
-async def send_movie(bot: Bot, chat_id: int, code: str):
-    movie = MOVIES[code]
-    if not movie["post"]:
-        await bot.send_message(chat_id, "Bu kino hali qo‘shilmagan 😔", reply_markup=app_kb())
-        return
-    await bot.copy_message(
-        chat_id=chat_id,
-        from_chat_id=CHANNEL,
-        message_id=movie["post"],
-        protect_content=True,  # kinoni boshqaga yuborish/saqlashni cheklaydi; xohlamasangiz False qiling
-    )
-    await bot.send_message(chat_id, "Yoqimli tomosha! 🍿 Boshqa kinolar:", reply_markup=app_kb())
-
-
-@dp.message(CommandStart())
-async def start(message: Message, command: CommandObject, bot: Bot):
-    save_user(message.from_user.id)
-    code = command.args
-
-    if not code:
-        await message.answer(
-            "🎄 Yil Kinolari botiga xush kelibsiz!\n"
-            "Yangi yil kechasiga sevimli kinolarni ilovadan tanlang 👇",
-            reply_markup=app_kb(),
-        )
-        return
-
-    if code not in MOVIES:
-        await message.answer("Bunday kino topilmadi. Ilovadan tanlang 👇", reply_markup=app_kb())
-        return
-
-    if await is_subscribed(bot, message.from_user.id):
-        await send_movie(bot, message.chat.id, code)
-    else:
-        await message.answer(
-            f"🎬 {MOVIES[code]['name']}\n\n"
-            "Kinoni ko‘rish uchun avval kanalga obuna bo‘ling, "
-            "keyin “Tekshirish” tugmasini bosing 👇",
-            reply_markup=subscribe_kb(code),
-        )
-
-
-@dp.callback_query(F.data.startswith("check:"))
-async def check(call: CallbackQuery, bot: Bot):
-    code = call.data.split(":", 1)[1]
-    if code not in MOVIES:
-        await call.answer("Kino topilmadi", show_alert=True)
-        return
-    if not await is_subscribed(bot, call.from_user.id):
-        await call.answer("Siz hali obuna bo‘lmagansiz ❌", show_alert=True)
-        return
-    await call.answer("Rahmat! ✅")
-    await send_movie(bot, call.from_user.id, code)
-
-
-@dp.message(Command("stat"))
-async def stat(message: Message):
-    if message.from_user.id != ADMIN_ID:
-        return
-    await message.answer(f"👥 Foydalanuvchilar soni: {len(load_users())}")
-
-
-async def main():
-    logging.basicConfig(level=logging.INFO)
-    bot = Bot(BOT_TOKEN)
-    await bot.delete_webhook(drop_pending_updates=True)
-    await dp.start_polling(bot)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
- 
+  films.forEach(film => {
+    const button = document.createElement("button");
+    button.textContent = lang === "uz" ? film.uz : film.ru;
+    button.onclick = () => {
+      location.href = `https://t.me/${bot}?start=${lang}_${film.id}`;
+    };
+    document.getElementById("movies").appendChild(button);
+  });
+}
+</script>
+</body>
+</html>

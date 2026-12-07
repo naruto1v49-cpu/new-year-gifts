@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RangPay — Qorbobo, Hayvonlar va Saroylar</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      max-height: 840px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 460px) {
+      .phone-frame {
+        height: 92vh;
+        border-radius: 28px;
+        border: 6px solid #1e293b;
+      }
+    }
+
+    /* Top Mini-App Header */
+    .app-header {
+      background: var(--card);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #2563eb);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .balance-pill {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+    }
+
+    /* Sub-bar */
+    .level-bar {
+      background: var(--card);
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .level-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .reward-tag {
+      color: var(--green);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.25s ease;
+    }
+
+    /* Canvas Area */
+    .canvas-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      gap: 8px;
+      position: relative;
+    }
+
+    .drawing-card {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 100%;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    svg#scene {
+      width: 100%;
+      height: 100%;
+    }
+
+    .region {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .region:hover {
+      filter: brightness(0.96);
+    }
+
+    .region-label {
+      font-size: 11px;
+      font-weight: 800;
+      fill: #111827;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* Palette & Bottom Controls */
+    .bottom-panel {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .palette {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .swatch {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+    }
+
+    .swatch.active {
+      transform: scale(1.1);
+      border-color: #111827;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    /* Modal / Withdraw View */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 20;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 26px;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .sheet p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-tab {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card-tab.active {
+      border-color: var(--accent);
+      background: #eff6ff;
+      color: var(--accent);
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Header -->
+    <div class="app-header">
+      <div class="brand">
+        <div class="brand-badge">R</div>
+        <div>
+          <div class="brand-title">RangPay</div>
+          <div class="brand-sub">qorbobo, 3 hayvon va 2 saroy</div>
+        </div>
+      </div>
+      <button class="balance-pill" id="openWithdrawBtn">
+        Balans: <span id="balanceText">580 000</span> so'm
+      </button>
+    </div>
+
+    <!-- Level & Progress -->
+    <div class="level-bar">
+      <div class="level-top">
+        <span>Qishki ertak — <span id="percentText">0%</span></span>
+        <span class="reward-tag">+45 000 so'm</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <!-- Drawing Canvas -->
+    <div class="canvas-area">
+      <div class="drawing-card">
+        <svg id="scene" viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sky & Snow Ground -->
+          <rect x="0" y="0" width="360" height="440" fill="#ffffff" />
+          <path d="M0 315 Q180 302 360 315 L360 440 L0 440 Z"
+                fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                class="region" data-id="snowGround" data-color="6" />
+          <text x="180" y="425" class="region-label" id="lbl-snowGround">6</text>
+
+          <!-- ==================== SAROY 1 (Chap: Ko'k/Binafsha saroy) ==================== -->
+          <rect x="18" y="135" width="76" height="115"
+                fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                class="region" data-id="castle1Wall" data-color="3" />
+          <text x="56" y="195" class="region-label" id="lbl-castle1Wall">3</text>
+
+          <polygon points="12,135 56,78 100,135"
+                   fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                   class="region" data-id="castle1Roof" data-color="2" />
+          <text x="56" y="116" class="region-label" id="lbl-castle1Roof">2</text>
+
+          <path d="M44 250 L44 212 A12 12 0 0 1 68 212 L68 250 Z"
+                fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                class="region" data-id="castle1Door" data-color="8" />
+          <text x="56" y="232" class="region-label" id="lbl-castle1Door">8</text>
+
+          <!-- ==================== SAROY 2 (O'ng: Oltin/Qizil saroy) ==================== -->
+          <rect x="266" y="145" width="76" height="105"
+                fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                class="region" data-id="castle2Wall" data-color="8" />
+          <text x="304" y="200" class="region-label" id="lbl-castle2Wall">8</text>
+
+          <polygon points="260,145 304,88 348,145"
+                   fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                   class="region" data-id="castle2Roof" data-color="2" />
+          <text x="304" y="125" class="region-label" id="lbl-castle2Roof">2</text>
+
+          <path d="M292 250 L292 214 A12 12 0 0 1 316 214 L316 250 Z"
+                fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                class="region" data-id="castle2Door" data-color="3" />
+          <text x="304" y="233" class="region-label" id="lbl-castle2Door">3</text>
+
+          <!-- ==================== QORBOBO (Markazda) ==================== -->
+          <!-- Qorbobo to'ni -->
+          <path d="M138 205 L222 205 L236 305 L124 305 Z"
+                fill="#ffffff" stroke="#1f2937" stroke-width="2.2"
+                class="region" data-id="santaCoat" data-color="2" />
+          <text x="180" y="255" class="region-label" id="lbl-santaCoat">2</text>
+
+          <!-- Kamar -->
+          <rect x="133" y="258" width="94" height="14"
+                fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                class="region" data-id="santaBelt" data-color="5" />
+          <text x="180" y="265" class="region-label" id="lbl-santaBelt">5</text>
+
+          <!-- Qorbobo yuzi -->
+          <circle cx="180" cy="152" r="26"
+                  fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                  class="region" data-id="santaFace" data-color="4" />
+          <text x="180" y="144" class="region-label" id="lbl-santaFace">4</text>
+
+          <!-- Soqol -->
+          <path d="M154 160 Q180 202 206 160 Q192 174 180 174 Q168 174 154 160 Z"
+                fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                class="region" data-id="santaBeard" data-color="6" />
+          <text x="180" y="172" class="region-label" id="lbl-santaBeard">6</text>
+
+          <!-- Qalpoq -->
+          <path d="M152 134 L180 76 L216 128 Z"
+                fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                class="region" data-id="santaHat" data-color="2" />
+          <text x="182" y="114" class="region-label" id="lbl-santaHat">2</text>
+
+          <circle cx="218" cy="128" r="8"
+                  fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                  class="region" data-id="santaPom" data-color="6" />
+          <text x="218" y="128" class="region-label" id="lbl-santaPom">6</text>
+
+          <!-- Ko'zlar -->
+          <circle cx="171" cy="147" r="2.5" fill="#111827" />
+          <circle cx="189" cy="147" r="2.5" fill="#111827" />
+
+          <!-- ==================== 1-HAYVON: TULKICHA (Chap past) ==================== -->
+          <circle cx="58" cy="346" r="22"
+                  fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                  class="region" data-id="foxBody" data-color="7" />
+          <text x="58" y="352" class="region-label" id="lbl-foxBody">7</text>
+
+          <polygon points="40,332 34,312 50,326"
+                   fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                   class="region" data-id="foxEar1" data-color="7" />
+          <polygon points="76,332 82,312 66,326"
+                   fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                   class="region" data-id="foxEar2" data-color="7" />
+          <circle cx="52" cy="342" r="2" fill="#111827" />
+          <circle cx="64" cy="342" r="2" fill="#111827" />
+
+          <!-- ==================== 2-HAYVON: AYIQCHA (Markaz past) ==================== -->
+          <circle cx="180" cy="350" r="25"
+                  fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                  class="region" data-id="bearBody" data-color="5" />
+          <text x="180" y="356" class="region-label" id="lbl-bearBody">5</text>
+
+          <circle cx="158" cy="328" r="8"
+                  fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                  class="region" data-id="bearEar1" data-color="5" />
+          <circle cx="202" cy="328" r="8"
+                  fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                  class="region" data-id="bearEar2" data-color="5" />
+          <circle cx="172" cy="345" r="2" fill="#111827" />
+          <circle cx="188" cy="345" r="2" fill="#111827" />
+
+          <!-- ==================== 3-HAYVON: QUYONCHA (O'ng past) ==================== -->
+          <circle cx="302" cy="348" r="21"
+                  fill="#ffffff" stroke="#1f2937" stroke-width="2"
+                  class="region" data-id="bunnyBody" data-color="3" />
+          <text x="302" y="354" class="region-label" id="lbl-bunnyBody">3</text>
+
+          <ellipse cx="292" cy="312" rx="5.5" ry="16"
+                   fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                   class="region" data-id="bunnyEar1" data-color="3" />
+          <ellipse cx="312" cy="312" rx="5.5" ry="16"
+                   fill="#ffffff" stroke="#1f2937" stroke-width="1.8"
+                   class="region" data-id="bunnyEar2" data-color="3" />
+          <circle cx="296" cy="344" r="2" fill="#111827" />
+          <circle cx="308" cy="344" r="2" fill="#111827" />
+        </svg>
+      </div>
+      <div class="hint-text" id="hintText">Pastdan rang tanlang va qorbobo, hayvonlar yoki saroylarni bo‘yang</div>
+    </div>
+
+    <!-- Bottom Palette & Buttons -->
+    <div class="bottom-panel">
+      <div class="palette" id="palette"></div>
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="resetBtn">Qayta boshlash</button>
+        <button class="btn btn-primary" id="withdrawBtn">Pulni yechish</button>
+      </div>
+    </div>
+
+    <!-- Withdraw Sheet -->
+    <div class="overlay" id="withdrawOverlay">
+      <div class="sheet">
+        <h3>Pulni yechish (Demo)</h3>
+        <p>Joriy balans: <strong id="sheetBalance">580 000 so'm</strong></p>
+
+        <div class="card-tabs">
+          <button class="card-tab active" data-type="HUMO">HUMO</button>
+          <button class="card-tab" data-type="UZCARD">UZCARD</button>
+        </div>
+
+        <input type="text" inputmode="numeric" maxlength="19" class="input"
+               id="cardInput" placeholder="9860 0000 0000 0000" />
+
+        <div class="status-msg" id="withdrawStatus"></div>
+
+        <div class="actions-row">
+          <button class="btn btn-secondary" id="closeSheetBtn">Yopish</button>
+          <button class="btn btn-primary" id="confirmWithdrawBtn">Tasdiqlash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = {
+      2: { hex: "#ef4444", name: "Qizil" },
+      3: { hex: "#3b82f6", name: "Ko'k" },
+      4: { hex: "#fde68a", name: "Teri rang" },
+      5: { hex: "#92400e", name: "Jigarrang" },
+      6: { hex: "#e5e7eb", name: "Qor / Oqish" },
+      7: { hex: "#f97316", name: "Zarg'aldoq" },
+      8: { hex: "#eab308", name: "Oltin / Sariq" }
+    };
+
+    let selectedColor = "2";
+    let balance = 580000;
+    let rewardClaimed = false;
+    let selectedCardType = "HUMO";
+
+    const regions = Array.from(document.querySelectorAll(".region"));
+    const paletteEl = document.getElementById("palette");
+    const percentText = document.getElementById("percentText");
+    const progressBar = document.getElementById("progressBar");
+    const balanceText = document.getElementById("balanceText");
+    const sheetBalance = document.getElementById("sheetBalance");
+    const hintText = document.getElementById("hintText");
+
+    function formatSum(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function renderPalette() {
+      paletteEl.innerHTML = "";
+      Object.entries(COLORS).forEach(([code, info]) => {
+        const btn = document.createElement("button");
+        btn.className = "swatch" + (code === selectedColor ? " active" : "");
+        btn.style.backgroundColor = info.hex;
+        btn.style.color = ["4", "6", "8"].includes(code) ? "#111827" : "#ffffff";
+        btn.textContent = code;
+        btn.title = info.name;
+        btn.addEventListener("click", () => {
+          selectedColor = code;
+          renderPalette();
+          hintText.textContent = `Tanlangan rang: №${code} (${info.name})`;
+        });
+        paletteEl.appendChild(btn);
+      });
+    }
+
+    function updateProgress() {
+      const total = regions.length;
+      const done = regions.filter(el => el.dataset.done === "true").length;
+      const pct = Math.round((done / total) * 100);
+
+      percentText.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+      balanceText.textContent = formatSum(balance);
+      sheetBalance.textContent = `${formatSum(balance)} so'm`;
+
+      if (pct === 100 && !rewardClaimed) {
+        rewardClaimed = true;
+        balance += 45000;
+        balanceText.textContent = formatSum(balance);
+        sheetBalance.textContent = `${formatSum(balance)} so'm`;
+        hintText.textContent = "Ajoyib! Qorbobo, 3 hayvon va 2 saroy 100% bo'yaldi, +45 000 so'm qo'shildi!";
+      }
+    }
+
+    regions.forEach(el => {
+      el.addEventListener("click", () => {
+        const targetCode = el.dataset.color;
+        if (selectedColor !== targetCode) {
+          hintText.textContent = `Bu qism uchun №${targetCode} rangni tanlang!`;
+          return;
+        }
+        el.setAttribute("fill", COLORS[targetCode].hex);
+        el.dataset.done = "true";
+        const lbl = document.getElementById("lbl-" + el.dataset.id);
+        if (lbl) lbl.style.display = "none";
+        updateProgress();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      regions.forEach(el => {
+        el.setAttribute("fill", "#ffffff");
+        el.dataset.done = "false";
+        const lbl = document.getElementById("lbl-" + el.dataset.id);
+        if (lbl) lbl.style.display = "";
+      });
+      rewardClaimed = false;
+      updateProgress();
+      hintText.textContent = "Rasm tozalandi. Qaytadan bo'yashni boshlang!";
+    });
+
+    // Withdraw Sheet logic
+    const overlay = document.getElementById("withdrawOverlay");
+    const statusMsg = document.getElementById("withdrawStatus");
+    const cardInput = document.getElementById("cardInput");
+
+    function openSheet() {
+      statusMsg.textContent = "";
+      overlay.classList.add("show");
+    }
+
+    document.getElementById

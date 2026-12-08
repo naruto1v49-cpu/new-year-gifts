@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d19">
+<title>YANGI — Play beyond</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#090d19;--surface:#111827;--surface2:#172235;--text:#f4f6ff;--muted:#8e9ab1;--line:rgba(255,255,255,.085);--violet:#9b8cff;--mint:#75ead4;--pink:#ff83a7;--radius:23px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#282450 0,transparent 35%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer;color:inherit}.app{max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 19px calc(108px + env(safe-area-inset-bottom));overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;margin:2px 0 25px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#b3a7ff,#6856d8);display:grid;place-items:center;color:#101326;font-weight:1000;font-size:20px;box-shadow:0 8px 25px #7968ed55}.brand-name{font-weight:900;letter-spacing:2.5px;font-size:17px}.brand-sub{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:3px}.head-actions{display:flex;gap:9px}.icon-btn{width:42px;height:42px;border:1px solid var(--line);background:#ffffff08;border-radius:15px;font-size:17px;display:grid;place-items:center}
+.hero{position:relative;min-height:218px;border-radius:29px;padding:23px;overflow:hidden;background:linear-gradient(115deg,#433c9a 0%,#292b65 55%,#125b69 100%);box-shadow:0 20px 50px #0507138a}.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;width:220px;height:220px;right:-75px;top:-100px}.hero:after{width:165px;height:165px;right:-45px;top:-72px}.hero-copy{position:relative;z-index:2;max-width:72%}.eyebrow{font-size:9px;font-weight:850;letter-spacing:2px;color:#c8c2ff;margin:0 0 10px}.hero h1{font-size:31px;line-height:1.05;letter-spacing:-1.3px;margin:0 0 9px}.hero p{font-size:12px;line-height:1.5;color:#e1e2ff;margin:0;max-width:230px}.hero-cta{margin-top:17px;padding:11px 16px;border:0;border-radius:13px;background:#fff;color:#29235f;font-weight:850;font-size:11px}.hero-art{position:absolute;right:5px;bottom:9px;font-size:100px;filter:drop-shadow(0 12px 10px #10102d80);transform:rotate(-12deg)}
+.section-top{display:flex;justify-content:space-between;align-items:end;margin:27px 1px 13px}.section-top h2{margin:0;font-size:20px;letter-spacing:-.6px}.section-top .eyebrow{margin-bottom:5px;color:var(--muted)}.view-all{border:0;background:none;color:var(--violet);font-size:11px;font-weight:750}
+.search{height:51px;border:1px solid var(--line);border-radius:17px;background:#111827d9;display:flex;align-items:center;gap:10px;padding:0 14px;margin:22px 0 18px}.search-icon{font-size:22px;color:var(--muted)}.search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}.search input::placeholder{color:#748099}.clear{border:0;background:none;color:var(--muted);font-size:20px}
+.chips{display:flex;gap:8px;overflow:auto;padding:2px 0 5px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap;padding:9px 14px;border-radius:30px;border:1px solid var(--line);background:#ffffff06;color:var(--muted);font-size:10px;font-weight:750}.chip.active{background:#a497ff20;border-color:#9b8cff77;color:#d8d2ff}
+.featured-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 25px}.feature-card{min-height:104px;padding:14px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(140deg,#19263b,#141a2c);position:relative;overflow:hidden}.feature-card:nth-child(2){background:linear-gradient(140deg,#2b1f43,#1b1b32)}.feature-card .emoji{font-size:26px}.feature-card strong{display:block;font-size:12px;margin-top:8px}.feature-card small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.feature-card:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:#ffffff08;right:-20px;top:-18px}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.game{border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#172136,#101726);overflow:hidden;min-width:0;transition:transform .18s,border-color .18s}.game:active{transform:scale(.98)}.cover{height:126px;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--cover)}.cover:before{content:"";position:absolute;width:130px;height:130px;border:1px solid #ffffff28;border-radius:50%;right:-32px;top:-52px}.cover:after{content:"";position:absolute;width:90px;height:90px;border:1px solid #ffffff20;border-radius:50%;left:-30px;bottom:-60px}.cover-emoji{font-size:57px;filter:drop-shadow(0 10px 9px #0005);z-index:1}.tag{position:absolute;top:10px;left:10px;padding:5px 8px;border-radius:8px;background:#090d1980;border:1px solid #ffffff20;font-size:8px;font-weight:800;letter-spacing:.5px}.fav{position:absolute;right:9px;top:8px;width:30px;height:30px;border-radius:10px;border:1px solid #ffffff35;background:#080c1b70;font-size:16px;z-index:2}.fav.saved{color:#ff83a7}.game-info{padding:12px}.game-title{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game-meta{font-size:9px;color:var(--muted);margin-top:5px}.game-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.rating{font-size:10px;color:#f6d68b}.open-game{border:0;border-radius:10px;padding:8px 11px;background:#8f80f4;color:#fff;font-size:9px;font-weight:850}
+.empty{padding:35px 10px;text-align:center;color:var(--muted);font-size:12px;grid-column:1/-1}.empty b{display:block;font-size:30px;margin-bottom:10px}
+.bottom-nav{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:11px 16px calc(11px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:#0d1424eF;border-top:1px solid var(--line);backdrop-filter:blur(22px)}.nav-item{border:0;background:none;color:#78849e;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:68px}.nav-item .nav-icon{font-size:20px}.nav-item small{font-size:9px;font-weight:700}.nav-item.active{color:#b7adff}
+.overlay{position:fixed;z-index:15;inset:0;background:#030611bd;backdrop-filter:blur(10px);display:grid;align-items:end;justify-items:center;padding:16px}.sheet{width:min(100%,520px);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:27px;background:#141d30;padding:22px;position:relative;animation:rise .22s ease}@keyframes rise{from{transform:translateY(20px);opacity:.4}to{transform:none;opacity:1}}.sheet-close{position:absolute;right:15px;top:13px;border:0;background:#ffffff10;width:32px;height:32px;border-radius:11px;font-size:19px;color:var(--muted)}.profile-head{text-align:center;padding:8px 0 15px}.profile-avatar{width:72px;height:72px;border-radius:24px;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(145deg,#8e7cf3,#36bcae);font-size:31px}.profile-head h2{font-size:19px;margin:0 0 5px}.profile-head p{font-size:11px;color:var(--muted);margin:0}.stats{display:flex;justify-content:center;gap:45px;padding:15px;border-block:1px solid var(--line);margin:8px 0 18px}.stats div{text-align:center}.stats b{display:block;font-size:19px}.stats span{font-size:9px;color:var(--muted)}.field-label{display:block;font-size:10px;color:var(--muted);margin:13px 0 7px}.select{width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#1b2940;color:var(--text);outline:0}.detail-hero{height:150px;border-radius:19px;display:grid;place-items:center;font-size:72px;margin:15px 0}.detail-title{font-size:21px;margin:8px 0}.detail-text{color:var(--muted);font-size:12px;line-height:1.6}.wide-btn{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(100deg,#9a8cff,#6e65d8);font-weight:850;margin-top:16px}
+.toast{position:fixed;z-index:30;left:50%;bottom:100px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#28334b;border:1px solid var(--line);padding:11px 16px;border-radius:13px;font-size:11px;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}
+@media(min-width:500px){.cover{height:145px}.hero{min-height:235px}.hero-art{font-size:115px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="brand-mark">Y</div><div><div class="brand-name">YANGI</div><div class="brand-sub">PLAY BEYOND</div></div></div>
+  <div class="head-actions"><button class="icon-btn" id="langQuick" aria-label="Language">🌐</button><button class="icon-btn" id="profileQuick" aria-label="Profile">◉</button></div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy"><p class="eyebrow" data-t="heroEyebrow">SENING KEYINGI SARGUZASHTING</p><h1 data-t="heroTitle">O‘yna. Kashf et.<br>G‘alaba qozon.</h1><p data-t="heroText">Eng qiziqarli mini o‘yinlar bir joyda.</p><button class="hero-cta" id="heroExplore" data-t="explore">O‘yinlarni ko‘r →</button></div>
+  <div class="hero-art">🎮</div>
+</section>
+
+<div class="search"><span class="search-icon">⌕</span><input id="search" type="search" data-ph="search" placeholder="O‘yin nomini qidiring..." autocomplete="off"><button class="clear" id="clearSearch">×</button></div>
+
+<div class="section-top"><div><p class="eyebrow" data-t="quick">TEZKOR TANLOV</p><h2 data-t="categories">Kategoriyalar</h2></div></div>
+<div class="chips" id="chips"></div>
+
+<div class="section-top"><div><p class="eyebrow" data-t="handpicked">SEN UCHUN TANLANDI</p><h2 id="listTitle" data-t="popular">Ommabop o‘yinlar</h2></div><button class="view-all" id="resetFilter" data-t="seeAll">Barchasi ↗</button></div>
+<div class="featured-row">
+  <div class="feature-card"><span class="emoji">⚡</span><strong data-t="fastFun">Tezkor o‘yinlar</strong><small data-t="fastSub">Bir necha daqiqalik hordiq</small></div>
+  <div class="feature-card"><span class="emoji">🧠</span><strong data-t="brain">Aqlni charxla</strong><small data-t="brainSub">Mantiq va topqirlik</small></div>
+</div>
+<div class="game-grid" id="gameGrid"></div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><small data-t="home">Bosh sahifa</small></button>
+  <button class="nav-item" data-page="favorites"><span class="nav-icon">♡</span><small data-t="favorites">Sevimlilar</small></button>
+  <button class="nav-item" data-page="profile"><span class="nav-icon">◉</span><small data-t="profile">Profil</small></button>
+</nav>
+
+<div class="overlay hidden" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#090d19");tg.setBackgroundColor("#090d19");}catch(e){}}
+const games=[
+{id:1,name:"Neon Dash",cat:"arcade",emoji:"🏃",color:"linear-gradient(135deg,#e95d9c,#6038ad)",rating:"4.9",badge:"HOT",desc:{uz:"Neon chiroqlar orasida chaqqonligingni sinab ko‘r. To‘siqlardan o‘t va rekord o‘rnat.",ru:"Проверь свою ловкость среди неоновых огней. Обходи препятствия и устанавливай рекорды."}},
+{id:2,name:"Cosmic Drift",cat:"racing",emoji:"🚀",color:"linear-gradient(135deg,#2253a5,#24a6ad)",rating:"4.8",badge:"NEW",desc:{uz:"Kosmik yo‘llarda tezlik va boshqaruv mahoratingni namoyish et.",ru:"Покажи скорость и мастерство управления на космических трассах."}},
+{id:3,name:"Mind Tiles",cat:"puzzle",emoji:"🧩",color:"linear-gradient(135deg,#d58a38,#a34d78)",rating:"4.9",badge:"TOP",desc:{uz:"Ranglar va shakllarni moslashtir. Har bir bosqichda miyangni ishlat.",ru:"Соединяй цвета и фигуры. Используй логику на каждом уровне."}},
+{id:4,name:"Goal Masters",cat:"sport",emoji:"⚽",color:"linear-gradient(135deg,#258e6e,#255b9c)",rating:"4.7",badge:"",desc:{uz:"Aniq zarba ber, darvozani nishonga ol va chempionlik sari intil.",ru:"Бей точно, целься в ворота и стремись к чемпионству."}},
+{id:5,name:"Mystic Realm",cat:"adventure",emoji:"🧙",color:"linear-gradient(135deg,#7952c7,#d35d9a)",rating:"4.8",badge:"",desc:{uz:"Sirli olamlarni kashf et va yangi sarguzashtlarga sho‘ng‘i.",ru:"Исследуй таинственные миры и погрузись в новые приключения."}},
+{id:6,name:"Turbo Street",cat:"racing",emoji:"🏎️",color:"linear-gradient(135deg,#bd4d3d,#d99a36)",rating:"4.6",badge:"",desc:{uz:"Shahar ko‘chalarida poyga qil. Tezlikni his et!",ru:"Гоняй по городским улицам и почувствуй скорость!"}},
+{id:7,name:"Pixel Garden",cat:"puzzle",emoji:"🌱",color:"linear-gradient(135deg,#267b62,#6caa72)",rating:"4.7",badge:"",desc:{uz:"Kichik jumboqlarni yechib, o‘z rang-barang bog‘ingni yarat.",ru:"Решай небольшие головоломки и создавай свой красочный сад."}},
+{id:8,name:"Sky Defender",cat:"arcade",emoji:"🛸",color:"linear-gradient(135deg,#3651a4,#8a63cb)",rating:"4.8",badge:"",desc:{uz:"Osmon bo‘ylab harakatlan va chaqqonligingni namoyish et.",ru:"Лети по небу и продемонстрируй свою реакцию."}}
+];
+const words={
+uz:{heroEyebrow:"SENING KEYINGI SARGUZASHTING",heroTitle:"O‘yna. Kashf et.<br>G‘alaba qozon.",heroText:"Eng qiziqarli mini o‘yinlar bir joyda.",explore:"O‘yinlarni ko‘r →",search:"O‘yin nomini qidiring...",quick:"TEZKOR TANLOV",categories:"Kategoriyalar",handpicked:"SEN UCHUN TANLANDI",popular:"Ommabop o‘yinlar",seeAll:"Barchasi ↗",fastFun:"Tezkor o‘yinlar",fastSub:"Bir necha daqiqalik hordiq",brain:"Aqlni charxla",brainSub:"Mantiq va topqirlik",home:"Bosh sahifa",favorites:"Sevimlilar",profile:"Profil",all:"Barchasi",arcade:"Arja",racing:"Poyga",puzzle:"Boshqotirma",sport:"Sport",adventure:"Sarguzasht",open:"Ko‘rish",empty:"O‘yin topilmadi",noFav:"Hozircha sevimlilar yo‘q",profileTitle:"Sening profiling",guest:"Telegram mehmoni",favCount:"Sevimli o‘yinlar",language:"Ilova tili",demo:"Bu namuna katalog. Haqiqiy o‘yin havolasini keyin qo‘shish mumkin.",saved:"Sevimlilarga saqlandi",unsaved:"Sevimlilardan olib tashlandi",about:"O‘yin haqida",play:"O‘yinni ochish",close:"Yopish"},
+ru:{heroEyebrow:"ТВОЁ СЛЕДУЮЩЕЕ ПРИКЛЮЧЕНИЕ",heroTitle:"Играй. Исследуй.<br>Побеждай.",heroText:"Самые интересные мини-игры в одном месте.",explore:"Смотреть игры →",search:"Найти игру...",quick:"БЫСТРЫЙ ВЫБОР",categories:"Категории",handpicked:"ПОДОБРАНО ДЛЯ ТЕБЯ",popular:"Популярные игры",seeAll:"Все игры ↗",fastFun:"Быстрые игры",fastSub:"Отдых на пару минут",brain:"Тренируй ум",brainSub:"Логика и смекалка",home:"Главная",favorites:"Избранное",profile:"Профиль",all:"Все",arcade:"Аркада",racing:"Гонки",puzzle:"Головоломки",sport:"Спорт",adventure:"Приключения",open:"Смотреть",empty:"Игры не найдены",noFav:"Пока нет избранного",profileTitle:"Твой профиль",guest:"Гость Telegram",favCount:"Избранные игры",language:"Язык приложения",demo:"Это демонстрационный каталог. Ссылку на настоящую игру можно добавить позже.",saved:"Добавлено в избранное",unsaved:"Удалено из избранного",about:"Об игре",play:"Открыть игру",close:"Закрыть"}
+};
+let lang=localStorage.getItem("yangi-lang")||"uz",category="all",page="home",favorites=JSON.parse(localStorage.getItem("yangi-favs")||"[]");
+const $=id=>document.getElementById(id),tr=k=>words[lang][k]||k;
+function haptic(){try{tg?.HapticFeedback?.impactOccurred("light")}catch(e){}}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2100)}
+function renderChips(){const cats=["all","arcade","racing","puzzle","sport","adventure"];$("chips").innerHTML=cats.map(c=>`<button class="chip ${category===c?"active":""}" data-cat="${c}">${tr(c)}</button>`).join("")}
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const list=games.filter(g=>(category==="all"||g.cat===category)&&(page!=="favorites"||favorites.includes(g.id))&&(g.name.toLowerCase().includes(q)||tr(g.cat).toLowerCase().includes(q)));
+ $("gameGrid").innerHTML=list.length?list.map(g=>`<article class="game"><div class="cover" style="--cover:${g.color}"><span class="tag">${g.badge||tr(g.cat).toUpperCase()}</span><span class="cover-emoji">${g.emoji}</span><button class="fav ${favorites.includes(g.id)?"saved":""}" data-fav="${g.id}" aria-label="Favorite">${favorites.includes(g.id)?"♥":"♡"}</button></div><div class="game-info"><div class="game-title">${g.name}</div><div class="game-meta">${tr(g.cat)}</div><div class="game-bottom"><span class="rating">★ ${g.rating}</span><button class="open-game" data-open="${g.id}">${tr("open")} ↗</button></div></div></article>`).join(""):`<div class="empty"><b>🎮</b>${page==="favorites"?tr("noFav"):tr("empty")}</div>`;
+ $("listTitle").textContent=page==="favorites"?tr("favorites"):tr("popular");
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(el=>{const k=el.dataset.t;el.innerHTML=tr(k)});
+ $("search").placeholder=tr("search");renderChips();render();
+}
+function showSheet(content){$("sheet").innerHTML=content;$("overlay").classList.remove("hidden")}
+function closeSheet(){$("overlay").classList.add("hidden")}
+function profile(){
+ const user=tg?.initDataUnsafe?.user;const name=user?[user.first_name,user.last_name].filter(Boolean).join(" "):"Yangi App";
+ showSheet(`<button class="sheet-close" id="sheetClose">×</button><div class="profile-head"><div class="profile-avatar">${user?.photo_url?"✨":"👤"}</div><h2>${esc(name)}</h2><p>${user?.username?"@"+esc(user.username):tr("guest")}</p></div><div class="stats"><div><b>${favorites.length}</b><span>${tr("favCount")}</span></div><div><b>2</b><span>${tr("language")}</span></div></div><label class="field-label" for="langSelect">${tr("language")}</label><select class="select" id="langSelect"><option value="uz" ${lang==="uz"?"selected":""}>🇺🇿 O‘zbekcha</option><option value="ru" ${lang==="ru"?"selected":""}>🇷🇺 Русский</option></select>`);
+ $("sheetClose").onclick=closeSheet;$("langSelect").onchange=e=>{lang=e.target.value;localStorage.setItem("yangi-lang",lang);applyLang();profile();haptic()};
+}
+function detail(id){const g=games.find(x=>x.id===id);showSheet(`<button class="sheet-close" id="sheetClose">×</button><div class="detail-hero" style="background:${g.color}">${g.emoji}</div><p class="eyebrow">${tr(g.cat).toUpperCase()} · ★ ${g.rating}</p><h2 class="detail-title">${g.name}</h2><p class="detail-text">${g.desc[lang]}</p><button class="wide-btn" id="demoPlay">${tr("play")} ↗</button>`);$("sheetClose").onclick=closeSheet;$("demoPlay").onclick=()=>{closeSheet();toast(tr("demo"));haptic()}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;category=b.dataset.cat;renderChips();render();haptic()});
+$("gameGrid").addEventListener("click",e=>{const f=e.target.closest("[data-fav]"),o=e.target.closest("[data-open]");if(f){const id=+f.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem("yangi-favs",JSON.stringify(favorites));render();toast(tr(favorites.includes(id)?"saved":"unsaved"));haptic()}if(o)detail(+o.dataset.open)});
+$("search").addEventListener("input",render);$("clearSearch").onclick=()=>{$("search").value="";render()};
+$("heroExplore").onclick=()=>{$("search").focus();window.scrollTo({top:280,behavior:"smooth"})};
+$("resetFilter").onclick=()=>{category="all";page="home";document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page==="home"));renderChips();render()};
+function setPage(p){page=p;document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dat
